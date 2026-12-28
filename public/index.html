@@ -549,181 +549,179 @@
       
       </section>
 
-      <!-- ================================================================ -->
-      <!-- 3. PARENT / STUDENT PORTAL                                       -->
-      <!-- ================================================================ -->
-      <section id="view-parent" class="tab-panel hidden space-y-6">
-        <!-- Child Profile Header Card -->
-        <div class="bg-gradient-to-r from-indigo-600 via-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-card">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div
-                class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-2xl font-bold shrink-0">
-                AS
-              </div>
-              <div>
-                <span
-                  class="text-[11px] font-semibold uppercase tracking-wider text-indigo-100 bg-white/15 px-2.5 py-0.5 rounded-full">Student
-                  Profile</span>
-                <h1 class="text-2xl font-bold mt-1">Aarav Sharma</h1>
-                <p class="text-sm text-indigo-100">Grade 10 - A &nbsp;•&nbsp; Roll No: GIS-1042 &nbsp;•&nbsp; House:
-                  Blue Sapphire</p>
-              </div>
-            </div>
-   
+     <!-- ================================================================ -->
+<!-- 3. PARENT / STUDENT PORTAL                                       -->
+<!-- ================================================================ -->
+<section id="view-parent" class="tab-panel hidden space-y-6">
+  <!-- Child Profile Header Card -->
+  <div class="bg-gradient-to-r from-indigo-600 via-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-card">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div
+          class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-2xl font-bold shrink-0">
+          AS
+        </div>
+        <div>
+          <span
+            class="text-[11px] font-semibold uppercase tracking-wider text-indigo-100 bg-white/15 px-2.5 py-0.5 rounded-full">Student
+            Profile</span>
+          <h1 class="text-2xl font-bold mt-1">Aarav Sharma</h1>
+          <p class="text-sm text-indigo-100">Grade 10 - A &nbsp;•&nbsp; Roll No: GIS-1042 &nbsp;•&nbsp; House:
+            Blue Sapphire</p>
+        </div>
+      </div>
 
-            <!-- Live Attendance Badge for Today -->
-            <div id="parent-today-status-card"
-              class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-4 py-3 flex items-center gap-3 w-fit">
-              <span id="parent-today-dot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
-              <div>
-                <p class="text-[11px] uppercase tracking-wider text-indigo-100 font-semibold">Today's Status</p>
-                <p id="parent-today-status" class="text-lg font-bold leading-tight">Present</p>
-              </div>
+      <!-- Live Attendance Badge for Today -->
+      <div id="parent-today-status-card"
+        class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-4 py-3 flex items-center gap-3 w-fit">
+        <span id="parent-today-dot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-indigo-100 font-semibold">Today's Status</p>
+          <p id="parent-today-status" class="text-lg font-bold leading-tight">Present</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Column Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left Column: Homework Feed + Notices -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Homework & Diary Feed -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i class="fa-solid fa-book-open-reader text-sm"></i>
+            </span>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Homework & Diary Feed</h2>
+              <p class="text-xs text-slate-500">Live updates from Grade 10 - A teachers</p>
+            </div>
+          </div>
+          <span id="parent-hw-count"
+            class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">0 tasks</span>
+        </div>
+        <div id="parent-homework-list" class="space-y-3"></div>
+      </div>
+
+      <!-- School Notices & Circulars -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">School Announcements</h2>
+            <p class="text-xs text-slate-500">Important updates and notices from the school</p>
+          </div>
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+            <i class="fa-solid fa-bullhorn text-[11px]"></i>
+            Parent Notices
+          </span>
+        </div>
+        <div id="parent-announcements-list" class="divide-y divide-slate-100"></div>
+      </div>
+    </div>
+
+    <!-- Right Column: Attendance Summary & Fee Payment Card -->
+    <div class="space-y-6">
+      <!-- Attendance Summary -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
+        <h2 class="text-base font-bold text-slate-900 mb-1">Attendance Summary</h2>
+        <p class="text-xs text-slate-500 mb-4">Academic Year 2026–27</p>
+
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-3xl font-bold text-slate-900" id="parent-att-pct">96.4%</span>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Excellent</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+          <div class="h-full bg-emerald-500 rounded-full" style="width: 96.4%"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-100">
+          <div>
+            <p class="text-lg font-bold text-slate-900">134</p>
+            <p class="text-[11px] text-slate-500 font-medium">Present</p>
+          </div>
+          <div>
+            <p class="text-lg font-bold text-rose-600">3</p>
+            <p class="text-[11px] text-slate-500 font-medium">Absent</p>
+          </div>
+          <div>
+            <p class="text-lg font-bold text-amber-600">2</p>
+            <p class="text-[11px] text-slate-500 font-medium">Late</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fee Payment Card -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">School Fee Payment</h2>
+            <p class="text-xs text-slate-500">Secure online checkout</p>
+          </div>
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i class="fa-solid fa-credit-card text-sm"></i>
+          </span>
+        </div>
+
+        <div class="space-y-3 mb-5">
+          <!-- Paid Term 1 -->
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Term 1 Tuition Fee</p>
+              <p class="text-[11px] text-slate-500">Paid on 10 Jul 2026</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-bold text-slate-900">₹18,500</p>
+              <span
+                class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Paid</span>
+            </div>
+          </div>
+
+          <!-- Upcoming / Due Term 2 -->
+          <div id="term2-fee-box"
+            class="flex items-center justify-between p-3 rounded-xl bg-amber-50/60 border border-amber-200/70">
+            <div>
+              <p class="text-xs font-bold text-slate-900">Term 2 Tuition & Lab</p>
+              <p class="text-[11px] text-amber-700 font-medium" id="term2-due-label">Due by 15 Jan 2027</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-bold text-slate-900">₹18,500</p>
+              <span id="term2-status-badge"
+                class="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Pending</span>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Left Column: Homework Feed + Notices -->
-          <div class="lg:col-span-2 space-y-6">
-            <!-- Homework & Diary Feed -->
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
-              <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                    <i class="fa-solid fa-book-open-reader text-sm"></i>
-                  </span>
-                  <div>
-                    <h2 class="text-base font-bold text-slate-900">Homework & Diary Feed</h2>
-                    <p class="text-xs text-slate-500">Live updates from Grade 10 - A teachers</p>
-                  </div>
-                </div>
-                <span id="parent-hw-count"
-                  class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">0 tasks</span>
-              </div>
-              <div id="parent-homework-list" class="space-y-3"></div>
-            </div>
+        <button id="pay-now-btn" onclick="openPaymentModal()"
+          class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-lock text-xs"></i>
+          Pay Now — ₹18,500
+        </button>
+        <button type="button" onclick="openFeeReceiptModal()"
+          class="mt-2.5 w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-receipt text-xs"></i>
+          View / Print Fee Receipt
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
 
-            <!-- School Notices & Circulars -->
-          
-            <!-- Parent Announcements Card -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
-              <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
-                <div>
-                  <h2 class="text-base font-bold text-slate-900">School Announcements</h2>
-                  <p class="text-xs text-slate-500">Important updates and notices from the school</p>
-                </div>
-                <span
-                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
-                  <i class="fa-solid fa-bullhorn text-[11px]"></i>
-                  Parent Notices
-                </span>
-              </div>
-              <div id="parent-announcements-list" class="divide-y divide-slate-100"></div>
-            </div>
-
-          <!-- Right Column: Attendance Summary & Fee Payment Card -->
-          <div class="space-y-6">
-            <!-- Attendance Summary -->
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
-              <h2 class="text-base font-bold text-slate-900 mb-1">Attendance Summary</h2>
-              <p class="text-xs text-slate-500 mb-4">Academic Year 2026–27</p>
-
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-3xl font-bold text-slate-900" id="parent-att-pct">96.4%</span>
-                <span
-                  class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Excellent</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
-                <div class="h-full bg-emerald-500 rounded-full" style="width: 96.4%"></div>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-100">
-                <div>
-                  <p class="text-lg font-bold text-slate-900">134</p>
-                  <p class="text-[11px] text-slate-500 font-medium">Present</p>
-                </div>
-                <div>
-                  <p class="text-lg font-bold text-rose-600">3</p>
-                  <p class="text-[11px] text-slate-500 font-medium">Absent</p>
-                </div>
-                <div>
-                  <p class="text-lg font-bold text-amber-600">2</p>
-                  <p class="text-[11px] text-slate-500 font-medium">Late</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Fee Payment Card -->
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
-              <div class="flex items-center justify-between mb-4">
-                <div>
-                  <h2 class="text-base font-bold text-slate-900">School Fee Payment</h2>
-                  <p class="text-xs text-slate-500">Secure online checkout</p>
-                </div>
-                <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                  <i class="fa-solid fa-credit-card text-sm"></i>
-                </span>
-              </div>
-
-              <div class="space-y-3 mb-5">
-                <!-- Paid Term 1 -->
-                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div>
-                    <p class="text-xs font-bold text-slate-800">Term 1 Tuition Fee</p>
-                    <p class="text-[11px] text-slate-500">Paid on 10 Jul 2026</p>
-                  </div>
-                  <div class="text-right">
-                    <p class="text-sm font-bold text-slate-900">₹18,500</p>
-                    <span
-                      class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Paid</span>
-                  </div>
-                </div>
-
-                <!-- Upcoming / Due Term 2 -->
-                <div id="term2-fee-box"
-                  class="flex items-center justify-between p-3 rounded-xl bg-amber-50/60 border border-amber-200/70">
-                  <div>
-                    <p class="text-xs font-bold text-slate-900">Term 2 Tuition & Lab</p>
-                    <p class="text-[11px] text-amber-700 font-medium" id="term2-due-label">Due by 15 Jan 2027</p>
-                  </div>
-                  <div class="text-right">
-                    <p class="text-sm font-bold text-slate-900">₹18,500</p>
-                    <span id="term2-status-badge"
-                      class="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Pending</span>
-                  </div>
-                </div>
-              </div>
-
-              <button id="pay-now-btn" onclick="openPaymentModal()"
-                class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
-                <i class="fa-solid fa-lock text-xs"></i>
-                Pay Now — ₹18,500
-              </button>
-              <button type="button" onclick="openFeeReceiptModal()"
-                class="mt-2.5 w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                <i class="fa-solid fa-receipt text-xs"></i>
-                View / Print Fee Receipt
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================ -->
-<!-- 4. TIMETABLE & EXAM REPORT CARD -->
+<!-- ================================================================ -->
+<!-- 4. TIMETABLE & EXAM REPORT CARD                                  -->
 <!-- ================================================================ -->
 <section id="view-academics" class="tab-panel hidden space-y-6">
   <!-- Header -->
-  <div class=" no-print flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+  <div class="print:hidden flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
     <div>
       <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">Academic Hub</p>
       <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Timetable & Exam Report Card</h1>
       <p class="text-sm text-slate-500 mt-1">Weekly class schedule and term-wise performance summary for Grade 10 - A.</p>
     </div>
     <button type="button" onclick="handleDownloadReportCard()"
-      class="no-print inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors w-fit">
+      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors w-fit">
       <i class="fa-solid fa-file-arrow-down"></i>
       <span>Download Report Card (PDF)</span>
       <span id="report-pdf-badge"
@@ -731,83 +729,81 @@
     </button>
   </div>
 
-        <!-- Weekly Class Timetable -->
-<div class="print:hidden bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
-  ...Weekly Class Timetable...
-</div>          <div
-            class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Weekly Class Timetable</h2>
-              <p class="text-xs text-slate-500">Click any subject slot to swap or edit it</p>
-            </div>
-            <span
-              class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full w-fit">
-              <i class="fa-solid fa-pen-to-square text-[10px]"></i>
-              Editable
-            </span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
-              <thead>
-                <tr
-                  class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="px-5 py-3">Time</th>
-                  <th class="px-4 py-3">Monday</th>
-                  <th class="px-4 py-3">Tuesday</th>
-                  <th class="px-4 py-3">Wednesday</th>
-                  <th class="px-4 py-3">Thursday</th>
-                  <th class="px-4 py-3">Friday</th>
-                </tr>
-              </thead>
-              <tbody id="timetable-body" class="divide-y divide-slate-100 text-xs"></tbody>
-            </table>
-          </div>
-        </div>
+  <!-- Weekly Class Timetable (Hidden when printing) -->
+  <div class="print:hidden bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+    <div
+      class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Weekly Class Timetable</h2>
+        <p class="text-xs text-slate-500">Click any subject slot to swap or edit it</p>
+      </div>
+      <span
+        class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full w-fit">
+        <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+        Editable
+      </span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[680px]">
+        <thead>
+          <tr
+            class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <th class="px-5 py-3">Time</th>
+            <th class="px-4 py-3">Monday</th>
+            <th class="px-4 py-3">Tuesday</th>
+            <th class="px-4 py-3">Wednesday</th>
+            <th class="px-4 py-3">Thursday</th>
+            <th class="px-4 py-3">Friday</th>
+          </tr>
+        </thead>
+        <tbody id="timetable-body" class="divide-y divide-slate-100 text-xs"></tbody>
+      </table>
+    </div>
+  </div>
 
-        <!-- Exam Report Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
-          <div
-            class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Term 1 Exam Report Card — Aarav Sharma</h2>
-              <p class="text-xs text-slate-500">Roll No: GIS-1042 • Grade 10 - A • Click any subject row to edit marks
-              </p>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Overall</p>
-                <p id="report-overall-pct" class="text-lg font-extrabold text-emerald-600">91.2% (A+)</p>
-              </div>
-              <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <i class="fa-solid fa-award text-lg"></i>
-              </span>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr
-                  class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="px-6 py-3">Subject</th>
-                  <th class="px-6 py-3 text-center">Max Marks</th>
-                  <th class="px-6 py-3 text-center">Marks Obtained</th>
-                  <th class="px-6 py-3 text-center">Grade</th>
-                  <th class="px-6 py-3">Teacher Remarks</th>
-                </tr>
-              </thead>
-              <tbody id="report-card-body" class="divide-y divide-slate-100 text-sm"></tbody>
-            </table>
-          </div>
-          <div
-            class="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
-            <span><strong class="text-slate-900">Principal's Remark:</strong> Consistent performer with strong
-              analytical skills. Keep up the great work!</span>
-            <span class="font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Result: Promoted /
-              Passed</span>
-          </div>
+  <!-- Exam Report Card -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+    <div
+      class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Term 1 Exam Report Card — Aarav Sharma</h2>
+        <p class="text-xs text-slate-500">Roll No: GIS-1042 • Grade 10 - A • Click any subject row to edit marks</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Overall</p>
+          <p id="report-overall-pct" class="text-lg font-extrabold text-emerald-600">91.2% (A+)</p>
         </div>
-      </section>
-    </main>
+        <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i class="fa-solid fa-award text-lg"></i>
+        </span>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr
+            class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <th class="px-6 py-3">Subject</th>
+            <th class="px-6 py-3 text-center">Max Marks</th>
+            <th class="px-6 py-3 text-center">Marks Obtained</th>
+            <th class="px-6 py-3 text-center">Grade</th>
+            <th class="px-6 py-3">Teacher Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="report-card-body" class="divide-y divide-slate-100 text-sm"></tbody>
+      </table>
+    </div>
+    <div
+      class="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
+      <span><strong class="text-slate-900">Principal's Remark:</strong> Consistent performer with strong
+        analytical skills. Keep up the great work!</span>
+      <span class="font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Result: Promoted /
+        Passed</span>
+    </div>
+  </div>
+</section>
+</main>
 
     <!-- ===================== FOOTER ===================== -->
     <footer class="border-t border-slate-200 bg-white mt-auto">
