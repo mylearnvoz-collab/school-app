@@ -1681,7 +1681,7 @@
         showToast('Please allow pop-ups to print or save the PDF receipt.', 'info');
         return;
       }
-      
+
       printWin.document.write(`
           <!DOCTYPE html>
           <html>
@@ -2256,6 +2256,85 @@ function deleteAnnouncement(id) {
 
 document.addEventListener('DOMContentLoaded', renderAnnouncements);
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    onSnapshot,
+    addDoc,
+    query,
+    orderBy,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDI29A1uLr_KY5HXBNhn939U7jGBqNbTnQ",
+    authDomain: "learnvoz-app-2026.firebaseapp.com",
+    projectId: "learnvoz-app-2026",
+    storageBucket: "learnvoz-app-2026.firebasestorage.app",
+    messagingSenderId: "106513572136",
+    appId: "1:106513572136:web:8851190e9eb6674523f01d",
+    measurementId: "G-M32SQVSGJC"
+  };
+
+  // Initialize Firebase & Firestore
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window.db = db; // Available globally if you want to inspect it
+
+  const hwRef = collection(db, "schools", "eduflow_2332", "homework");
+  const hwQuery = query(hwRef, orderBy("createdAt", "desc"));
+
+  // Real-time listener: updates the Parent Portal automatically!
+  onSnapshot(hwQuery, (snapshot) => {
+    const listEl = document.getElementById("parent-homework-list");
+    const countEl = document.getElementById("parent-hw-count");
+    if (!listEl || !countEl) return;
+
+    const tasks = [];
+    snapshot.forEach((doc) => tasks.push({ id: doc.id, ...doc.data() }));
+
+    countEl.textContent = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
+
+    if (tasks.length === 0) {
+      listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No homework posted yet.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = tasks.map((hw) => `
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-indigo-200 transition-colors">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+            ${hw.subject || "General"}
+          </span>
+          <span class="text-[11px] text-slate-500">
+            <i class="fa-regular fa-clock mr-1"></i>Due: ${hw.dueDate || "TBD"}
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900">${hw.title || ""}</h3>
+        <p class="text-xs text-slate-600 mt-1">${hw.description || ""}</p>
+        <p class="text-[11px] text-slate-400 mt-2">Posted by ${hw.teacherName || "Teacher"}</p>
+      </div>
+    `).join("");
+  }, (error) => {
+    console.error("Firestore Homework Error:", error);
+  });
+
+  // Helper to add a homework task from your Teacher form or Browser Console
+  window.addLiveHomework = async function (subject, title, description, dueDate, teacherName) {
+    await addDoc(hwRef, {
+      subject,
+      title,
+      description,
+      dueDate,
+      teacherName,
+      grade: "10-A",
+      createdAt: serverTimestamp()
+    });
+    console.log("Homework saved to Firestore!");
+  };
+</script>
 </body>
 
 </html>
