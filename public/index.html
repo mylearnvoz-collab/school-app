@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EduFlow" />
+  <link rel="manifest"
+    href='data:application/manifest+json,{"name":"EduFlow School Management","short_name":"EduFlow","start_url":".","display":"standalone","background_color":"#f8fafc","theme_color":"#4f46e5","icons":[{"src":"https://placehold.co/192x192/4f46e5/ffffff?text=EF","sizes":"192x192","type":"image/png"},{"src":"https://placehold.co/512x512/4f46e5/ffffff?text=EF","sizes":"512x512","type":"image/png"}]}' />
+  <title>EduFlow — School Management SaaS Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 2px 10px -2px rgba(15, 23, 42, 0.06)',
+            card: '0 4px 20px -4px rgba(15, 23, 42, 0.07)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toast-enter {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @media print {
+  /* Hide top nav, tabs, buttons, and footer */
+  header, nav, footer, .no-print, button {
+    display: none !important;
+  }
+
+  /* Clean white page background with exact colors */
+  body {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Full width for the Academics section */
+  #view-academics {
+    display: block !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Prevent tables/cards from splitting across pages */
+  table, tr, .rounded-2xl {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Fit wide timetable nicely on Portrait */
+  table {
+    width: 100% !important;
+    font-size: 11px !important;
+  }
+}
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+  <!-- ===================== ONBOARDING & SCHOOL CODE LOGIN SCREEN ===================== -->
+  <div id="onboarding-screen"
+    class="fixed inset-0 z-50 bg-slate-50 overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-md my-auto">
+      <div class="text-center mb-6">
+        <div
+          class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-card mb-3">
+          <i class="fa-solid fa-graduation-cap text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Edu<span class="text-indigo-600">Flow</span>
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">Modern School Management SaaS • Live Cloud Sync</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 p-1.5 bg-slate-100 border-b border-slate-200/80 gap-1.5">
+          <button type="button" id="tab-register-btn" onclick="switchOnboardingTab('register')"
+            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            Register School </button>
+          <button type="button" id="tab-join-btn" onclick="switchOnboardingTab('join')"
+            class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            Join with Code
+          </button>
+        </div>
+
+        <!-- Register School Form -->
+        <form id="register-school-form" onsubmit="handleRegisterSchool(event)" class="p-6 space-y-4">
+          <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Your School Code</p>
+              <p id="generated-code-preview" class="text-base font-mono font-extrabold text-indigo-900">EDU-4821</p>
+            </div>
+            <button type="button" onclick="regenerateSchoolCode()"
+              class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-white px-2.5 py-1.5 rounded-lg border border-indigo-200">
+              <i class="fa-solid fa-rotate mr-1"></i>New
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">School Name</label>
+            <input type="text" id="reg-school-name" required placeholder="e.g., Sunrise Public School"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Principal / Admin Name</label>
+            <input type="text" id="reg-principal-name" required placeholder="e.g., Dr. Priya Sundaram"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Official Email</label>
+            <input type="email" id="reg-email" required placeholder="principal@school.edu"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
+            <i class="fa-solid fa-rocket"></i>
+            Create Free School Account
+          </button>
+          <p class="text-[11px] text-center text-slate-400">Free forever for up to 50 students • No credit card needed
+          </p>
+        </form>
+
+        <!-- Join School Form -->
+        <form id="join-school-form" onsubmit="handleJoinSchool(event)" class="hidden p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">School Code</label>
+            <input type="text" id="join-school-code" required placeholder="e.g., EDU-4821"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+            <p class="text-[11px] text-slate-400 mt-1">Ask your school administrator for the 8-character code.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Your Role</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="join-role" value="teacher" checked class="peer sr-only" />
+                <div
+                  class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 text-center transition-all">
+                  <i class="fa-solid fa-chalkboard-user text-indigo-600 text-lg mb-1 block"></i>
+                  <span class="text-xs font-semibold text-slate-800">Teacher</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="join-role" value="parent" class="peer sr-only" />
+                <div
+                  class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 text-center transition-all">
+                  <i class="fa-solid fa-user-group text-indigo-600 text-lg mb-1 block"></i>
+                  <span class="text-xs font-semibold text-slate-800">Parent / Student</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            Join School Workspace
+          </button>
+        </form>
+
+        <!-- Quick Demo Shortcut -->
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 text-center">
+          <button type="button" onclick="enterLiveDemo()"
+            class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+            <i class="fa-solid fa-play text-indigo-600 text-[10px]"></i>
+            Try Live Demo (Greenwood High)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN APP SHELL ===================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- ===================== TOP NAVIGATION BAR ===================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-soft">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+          <!-- Brand & Demo School -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div
+                class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                <i class="fa-solid fa-graduation-cap text-lg"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-lg tracking-tight text-slate-900">Edu<span
+                      class="text-indigo-600">Flow</span></span>
+
+                  <!-- Click-to-copy School Code Badge -->
+                  <button onclick="copySchoolCode()" title="Click to copy School Code"
+                    class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 px-2 py-0.5 rounded-full border border-slate-200 transition-colors">
+                    <span id="header-school-code">EDU-4821</span>
+                    <i class="fa-regular fa-copy text-[9px]"></i>
+                  </button>
+                  <!-- Plan Badge -->
+                  <button id="header-plan-badge" onclick="openUpgradeModal()"
+                    class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-amber-50 hover:bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200 transition-colors">
+                    <i class="fa-solid fa-crown text-[9px]"></i>
+                    <span>Free Plan</span>
+                  </button>
+                </div>
+                <p class="text-xs text-slate-500 font-medium flex items-center gap-1.5 truncate">
+                  <i class="fa-solid fa-school text-slate-400 text-[10px]"></i>
+                  <span id="header-school-name" class="truncate">Greenwood International School</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Mobile Actions: Install & Logout -->
+            <div class="lg:hidden flex items-center gap-1.5 shrink-0">
+              <button onclick="installEduFlowApp()" title="Install EduFlow App"
+                class="h-9 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold flex items-center gap-1 transition-colors">
+                <i class="fa-solid fa-download text-[11px]"></i>
+                <span>Install</span>
+              </button>
+
+              <button onclick="logoutSchool()" title="Switch School / Logout"
+                class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center shrink-0 transition-colors">
+                <i class="fa-solid fa-right-from-bracket text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Prominent Role Switcher -->
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto">
+            <button data-role="admin" onclick="switchRole('admin')"
+              class="role-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-white text-indigo-700 shadow-sm">
+              <i class="fa-solid fa-user-tie text-xs"></i>
+              <span>Admin</span>
+            </button>
+            <button data-role="teacher" onclick="switchRole('teacher')"
+              class="role-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900">
+              <i class="fa-solid fa-chalkboard-user text-xs"></i>
+              <span>Teacher</span>
+            </button>
+            <button data-role="parent" onclick="switchRole('parent')"
+              class="role-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900">
+              <i class="fa-solid fa-user-group text-xs"></i>
+              <span>Parent</span>
+            </button>
+            <button data-role="academics" onclick="switchRole('academics')"
+              class="role-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900">
+              <i class="fa-solid fa-calendar-days text-xs"></i>
+              <span>Academics</span>
+            </button>
+          </div>
+
+          <!-- Desktop Right Actions -->
+          <div class="hidden lg:flex items-center gap-2 shrink-0">
+            <button id="pwa-install-btn" onclick="installEduFlowApp()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-download text-[11px]"></i>
+              <span>Install App</span>
+            </button>
+
+            <button id="header-upgrade-btn" onclick="openUpgradeModal()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-sparkles text-[11px]"></i>
+              <span>Upgrade</span>
+            </button>
+            <button onclick="logoutSchool()" title="Switch School / Logout"
+              class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center transition-colors">
+              <i class="fa-solid fa-right-from-bracket text-sm"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- ================================================================ -->
+      <!-- 1. ADMIN DASHBOARD -->
+<section id="view-admin" class="tab-panel space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">Principal / Admin Portal</p>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        Welcome back, <span id="admin-principal-name">Dr. Meera Nair</span>
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">
+        <span id="admin-school-subtitle">Greenwood International School</span> • Live Cloud Overview
+      </p>
+    </div>
+
+    <button onclick="openAddStudentModal()"
+      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors w-fit">
+      <i class="fa-solid fa-user-plus text-xs"></i>
+      Add Student
+    </button>
+  </div> <!-- Fixed: closes the top header row -->
+<!-- Announcements & Notices Card -->
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+  <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h2 class="text-base font-bold text-slate-900">Announcements & Notices</h2>
+      <p class="text-xs text-slate-500">Broadcast important updates to parents, teachers, or the entire school</p>
+    </div>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold w-fit">
+      <i class="fa-solid fa-bullhorn text-[11px]"></i>
+      Notice Board
+    </span>
+  </div>
+
+  <!-- Post New Announcement Form -->
+  <form onsubmit="addAnnouncement(event)" class="p-5 sm:p-6 bg-slate-50/60 border-b border-slate-100 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <input type="text" id="notice-title" required placeholder="Notice title (e.g., Annual Day Rehearsal)"
+        class="sm:col-span-2 w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+      <select id="notice-audience"
+        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+        <option value="Everyone">Everyone (Parents & Teachers)</option>
+        <option value="Parents">Parents Only</option>
+        <option value="Teachers">Teachers Only</option>
+      </select>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+      <textarea id="notice-message" rows="2" required placeholder="Write your announcement message here..."
+        class="flex-1 w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></textarea>
+      <button type="submit"
+        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors whitespace-nowrap">
+        <i class="fa-solid fa-paper-plane text-xs"></i>
+        Post Notice
+      </button>
+    </div>
+  </form>
+
+  <!-- Posted Announcements List -->
+  <div id="announcements-list" class="divide-y divide-slate-100"></div>
+</div>
+
+  <!-- Student Directory Card -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+    <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Student Directory</h2>
+        <p class="text-xs text-slate-500">Click any student row to view profile or update fee status</p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input type="text" id="student-search" oninput="renderStudentDirectory()"
+            placeholder="Search name, ID, grade..."
+            class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+        </div>
+        <button onclick="exportAttendanceCSV()"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-download text-xs"></i>
+          Export CSV
+        </button>
+      
+      </div>
+    </div> <!-- Fixed: closes the card header row before the table -->
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[680px]">
+        <thead>
+          <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <th class="px-6 py-3">Student Name</th>
+            <th class="px-6 py-3">Roll ID</th>
+            <th class="px-6 py-3">Grade</th>
+            <th class="px-6 py-3">Parent Contact</th>
+            <th class="px-6 py-3">Attendance</th>
+            <th class="px-6 py-3 text-right">Fee Status</th>
+          </tr>
+        </thead>
+        <tbody id="student-directory-body" class="divide-y divide-slate-100 text-sm"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+      <!-- ================================================================ -->
+      <!-- 2. TEACHER VIEW                                                  -->
+      <!-- ================================================================ -->
+      <section id="view-teacher" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+
+          <!-- Daily Attendance Sheet (2 cols) -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+            <div
+              class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Daily Attendance Sheet</h2>
+                <p class="text-xs text-slate-500">Mark Present, Absent, or Late • Syncs live to Parent Portal</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="class-selector"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                  <option value="Grade 10 - A">Grade 10 - A</option>
+                  <option value="Grade 10 - B">Grade 10 - B</option>
+                  <option value="Grade 9 - A">Grade 9 - A</option>
+                </select>
+                <button type="button" onclick="markAllPresent()"
+                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap">
+                  Mark All Present
+                </button>
+              </div>
+            </div>
+
+
+           <!-- Live Attendance Counts -->
+<div class="px-5 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold">
+  <!-- Left: Attendance Counters -->
+<!-- Live Attendance Counts -->
+<div class="relative px-5 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold">    <span class="text-emerald-700">
+      <i class="fa-solid fa-circle text-[8px] mr-1.5"></i>Present: <span id="count-present">0</span>
+    </span>
+    <span class="text-rose-700">
+      <i class="fa-solid fa-circle text-[8px] mr-1.5"></i>Absent: <span id="count-absent">0</span>
+    </span>
+    <span class="text-amber-700">
+      <i class="fa-solid fa-circle text-[8px] mr-1.5"></i>Late: <span id="count-late">0</span>
+    </span>
+  </div>
+
+  <!-- Right: Action Buttons -->
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" onclick="submitAttendance()"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      Save Attendance
+    </button>
+
+    <button type="button" onclick="exportAttendanceCSV()"
+      class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
+      <i class="fa-solid fa-download"></i>
+      Export CSV
+    </button>
+  </div>
+</div>
+            <!-- Student Attendance Rows -->
+<div id="attendance-list" class="divide-y divide-slate-100">
+</div>
+          <!-- Assign Homework Form (1 col) -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card h-fit">
+            <div class="flex items-center gap-2.5 mb-4">
+              <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i class="fa-solid fa-book text-sm"></i>
+              </span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Assign Homework</h2>
+                <p class="text-xs text-slate-500">Syncs directly to Parent Diary</p>
+              </div>
+            </div>
+
+            <form id="homework-form" onsubmit="handlePostHomework(event)" class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+                  <select id="hw-subject"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="English">English</option>
+                    <option value="Computer Science">Computer Science</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
+                  <input type="date" id="hw-due" required
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Task Title</label>
+                <input type="text" id="hw-title" required placeholder="e.g., Chapter 5 Exercise"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Instructions</label>
+                <textarea id="hw-desc" required rows="3" placeholder="Describe the homework task for students..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none"></textarea>
+              </div>
+
+              <button type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
+                <i class="fa-solid fa-paper-plane"></i>
+                Post Homework
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Recent Homework Posted -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Recently Assigned Homework</h2>
+          <p class="text-xs text-slate-500 mb-4">All tasks currently live on the Parent Portal</p>
+          <div id="teacher-homework-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <!-- Teacher Announcements Card -->
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+  <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+    <div>
+      <h2 class="text-base font-bold text-slate-900">School Announcements</h2>
+      <p class="text-xs text-slate-500">Latest notices from the Principal for staff</p>
+    </div>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold">
+      <i class="fa-solid fa-bullhorn text-[11px]"></i>
+      Staff Notices
+    </span>
+  </div>
+  <div id="teacher-announcements-list" class="divide-y divide-slate-100"></div>
+</div>
+        </div>
+      
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 3. PARENT / STUDENT PORTAL                                       -->
+      <!-- ================================================================ -->
+      <section id="view-parent" class="tab-panel hidden space-y-6">
+        <!-- Child Profile Header Card -->
+        <div class="bg-gradient-to-r from-indigo-600 via-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-card">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-2xl font-bold shrink-0">
+                AS
+              </div>
+              <div>
+                <span
+                  class="text-[11px] font-semibold uppercase tracking-wider text-indigo-100 bg-white/15 px-2.5 py-0.5 rounded-full">Student
+                  Profile</span>
+                <h1 class="text-2xl font-bold mt-1">Aarav Sharma</h1>
+                <p class="text-sm text-indigo-100">Grade 10 - A &nbsp;•&nbsp; Roll No: GIS-1042 &nbsp;•&nbsp; House:
+                  Blue Sapphire</p>
+              </div>
+            </div>
+   
+
+            <!-- Live Attendance Badge for Today -->
+            <div id="parent-today-status-card"
+              class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-4 py-3 flex items-center gap-3 w-fit">
+              <span id="parent-today-dot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-indigo-100 font-semibold">Today's Status</p>
+                <p id="parent-today-status" class="text-lg font-bold leading-tight">Present</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left Column: Homework Feed + Notices -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Homework & Diary Feed -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <i class="fa-solid fa-book-open-reader text-sm"></i>
+                  </span>
+                  <div>
+                    <h2 class="text-base font-bold text-slate-900">Homework & Diary Feed</h2>
+                    <p class="text-xs text-slate-500">Live updates from Grade 10 - A teachers</p>
+                  </div>
+                </div>
+                <span id="parent-hw-count"
+                  class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">0 tasks</span>
+              </div>
+              <div id="parent-homework-list" class="space-y-3"></div>
+            </div>
+
+            <!-- School Notices & Circulars -->
+          
+            <!-- Parent Announcements Card -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">School Announcements</h2>
+                  <p class="text-xs text-slate-500">Important updates and notices from the school</p>
+                </div>
+                <span
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                  <i class="fa-solid fa-bullhorn text-[11px]"></i>
+                  Parent Notices
+                </span>
+              </div>
+              <div id="parent-announcements-list" class="divide-y divide-slate-100"></div>
+            </div>
+
+          <!-- Right Column: Attendance Summary & Fee Payment Card -->
+          <div class="space-y-6">
+            <!-- Attendance Summary -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
+              <h2 class="text-base font-bold text-slate-900 mb-1">Attendance Summary</h2>
+              <p class="text-xs text-slate-500 mb-4">Academic Year 2026–27</p>
+
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-3xl font-bold text-slate-900" id="parent-att-pct">96.4%</span>
+                <span
+                  class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Excellent</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: 96.4%"></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-100">
+                <div>
+                  <p class="text-lg font-bold text-slate-900">134</p>
+                  <p class="text-[11px] text-slate-500 font-medium">Present</p>
+                </div>
+                <div>
+                  <p class="text-lg font-bold text-rose-600">3</p>
+                  <p class="text-[11px] text-slate-500 font-medium">Absent</p>
+                </div>
+                <div>
+                  <p class="text-lg font-bold text-amber-600">2</p>
+                  <p class="text-[11px] text-slate-500 font-medium">Late</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fee Payment Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">School Fee Payment</h2>
+                  <p class="text-xs text-slate-500">Secure online checkout</p>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <i class="fa-solid fa-credit-card text-sm"></i>
+                </span>
+              </div>
+
+              <div class="space-y-3 mb-5">
+                <!-- Paid Term 1 -->
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <div>
+                    <p class="text-xs font-bold text-slate-800">Term 1 Tuition Fee</p>
+                    <p class="text-[11px] text-slate-500">Paid on 10 Jul 2026</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-sm font-bold text-slate-900">₹18,500</p>
+                    <span
+                      class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Paid</span>
+                  </div>
+                </div>
+
+                <!-- Upcoming / Due Term 2 -->
+                <div id="term2-fee-box"
+                  class="flex items-center justify-between p-3 rounded-xl bg-amber-50/60 border border-amber-200/70">
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">Term 2 Tuition & Lab</p>
+                    <p class="text-[11px] text-amber-700 font-medium" id="term2-due-label">Due by 15 Jan 2027</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-sm font-bold text-slate-900">₹18,500</p>
+                    <span id="term2-status-badge"
+                      class="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Pending</span>
+                  </div>
+                </div>
+              </div>
+
+              <button id="pay-now-btn" onclick="openPaymentModal()"
+                class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
+                <i class="fa-solid fa-lock text-xs"></i>
+                Pay Now — ₹18,500
+              </button>
+              <button type="button" onclick="openFeeReceiptModal()"
+                class="mt-2.5 w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                <i class="fa-solid fa-receipt text-xs"></i>
+                View / Print Fee Receipt
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+<!-- 4. TIMETABLE & EXAM REPORT CARD -->
+<!-- ================================================================ -->
+<section id="view-academics" class="tab-panel hidden space-y-6">
+  <!-- Header -->
+  <div class=" no-print flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">Academic Hub</p>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Timetable & Exam Report Card</h1>
+      <p class="text-sm text-slate-500 mt-1">Weekly class schedule and term-wise performance summary for Grade 10 - A.</p>
+    </div>
+    <button type="button" onclick="handleDownloadReportCard()"
+      class="no-print inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors w-fit">
+      <i class="fa-solid fa-file-arrow-down"></i>
+      <span>Download Report Card (PDF)</span>
+      <span id="report-pdf-badge"
+        class="text-[10px] font-bold bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded">PRO</span>
+    </button>
+  </div>
+
+        <!-- Weekly Class Timetable -->
+<div class="print:hidden bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+  ...Weekly Class Timetable...
+</div>          <div
+            class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Weekly Class Timetable</h2>
+              <p class="text-xs text-slate-500">Click any subject slot to swap or edit it</p>
+            </div>
+            <span
+              class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full w-fit">
+              <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+              Editable
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr
+                  class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="px-5 py-3">Time</th>
+                  <th class="px-4 py-3">Monday</th>
+                  <th class="px-4 py-3">Tuesday</th>
+                  <th class="px-4 py-3">Wednesday</th>
+                  <th class="px-4 py-3">Thursday</th>
+                  <th class="px-4 py-3">Friday</th>
+                </tr>
+              </thead>
+              <tbody id="timetable-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Exam Report Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div
+            class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Term 1 Exam Report Card — Aarav Sharma</h2>
+              <p class="text-xs text-slate-500">Roll No: GIS-1042 • Grade 10 - A • Click any subject row to edit marks
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Overall</p>
+                <p id="report-overall-pct" class="text-lg font-extrabold text-emerald-600">91.2% (A+)</p>
+              </div>
+              <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i class="fa-solid fa-award text-lg"></i>
+              </span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="px-6 py-3">Subject</th>
+                  <th class="px-6 py-3 text-center">Max Marks</th>
+                  <th class="px-6 py-3 text-center">Marks Obtained</th>
+                  <th class="px-6 py-3 text-center">Grade</th>
+                  <th class="px-6 py-3">Teacher Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="report-card-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div
+            class="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
+            <span><strong class="text-slate-900">Principal's Remark:</strong> Consistent performer with strong
+              analytical skills. Keep up the great work!</span>
+            <span class="font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Result: Promoted /
+              Passed</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="border-t border-slate-200 bg-white mt-auto">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span><strong class="text-slate-800">EduFlow</strong> Multi-Tenant School SaaS Prototype</span>
+        <span>Live Firebase Cloud Sync Enabled • learnvoz-app-2026</span>
+      </div>
+    </footer>
+  </div> <!-- End #app-shell -->
+
+  <!-- ===================== UPGRADE TO PRO MODAL (SALES TRIGGER) ===================== -->
+  <div id="upgrade-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div
+      class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto animate-[fadeIn_0.2s_ease-out]">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white flex items-start justify-between gap-4">
+        <div>
+          <span
+            class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">
+            <i class="fa-solid fa-crown"></i> EduFlow Pro
+          </span>
+          <h3 class="text-xl sm:text-2xl font-bold">Upgrade Your School Workspace</h3>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-1">Unlock unlimited students, automated fee collection, report
+            cards & WhatsApp alerts.</p>
+        </div>
+        <button onclick="closeUpgradeModal()"
+          class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+          <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Unlimited
+            students & staff</div>
+          <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Automated fee
+            reminders</div>
+          <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> PDF Report
+            Cards</div>
+          <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> WhatsApp parent
+            alerts</div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <a id="whatsapp-upgrade-link" href="#" target="_blank" rel="noopener"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold text-center transition-colors">
+            <i class="fa-brands fa-whatsapp mr-1.5"></i>Chat on WhatsApp
+          </a>
+          <button id="simulate-pro-btn" onclick="toggleProPlanSimulation()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+            Simulate Pro Activation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ADD STUDENT MODAL ===================== -->
+  <div id="add-student-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Add New Student</h3>
+          <p class="text-xs text-slate-500">Syncs live to Student Directory & Attendance</p>
+        </div>
+        <button onclick="closeAddStudentModal()"
+          class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAddStudent(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <input type="text" id="new-student-name" required placeholder="e.g., Priya Nair"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Grade / Section</label>
+            <select id="new-student-grade"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="Grade 10 - A">Grade 10 - A</option>
+              <option value="Grade 10 - B">Grade 10 - B</option>
+              <option value="Grade 9 - A">Grade 9 - A</option>
+              <option value="Grade 9 - B">Grade 9 - B</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fee Status</label>
+            <select id="new-student-fee"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="Active">Active (Paid)</option>
+              <option value="Fee Pending">Fee Pending</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Parent Contact</label>
+          <input type="tel" id="new-student-contact" required placeholder="+91 99948 18088"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+        </div>
+        <button type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          Add Student
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== STUDENT PROFILE MODAL ===================== -->
+  <div id="student-profile-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-6 text-white flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="sp-initials"
+            class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center text-xl font-bold shrink-0">
+            AS
+          </div>
+          <div>
+            <h3 id="sp-name" class="text-lg font-bold leading-tight">Aarav Sharma</h3>
+            <p id="sp-subtitle" class="text-xs text-indigo-100 mt-0.5">GIS-1042 • Grade 10 - A</p>
+          </div>
+        </div>
+        <button onclick="closeStudentProfileModal()"
+          class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Attendance Rate</p>
+            <p id="sp-attendance" class="text-base font-bold text-slate-900 mt-0.5">96.4%</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Today's Status</p>
+            <p id="sp-status" class="text-base font-bold text-emerald-600 mt-0.5">Present</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Parent Contact</p>
+            <p id="sp-contact" class="text-sm font-semibold text-slate-800 mt-0.5">+91 99948 18088</p>
+          </div>
+          <span id="sp-fee-badge"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-100">
+            Active
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-2">
+          <button onclick="toggleStudentFeeFromProfile()"
+            class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+            <i class="fa-solid fa-repeat mr-1.5"></i>Toggle Fee Status
+          </button>
+          <button onclick="deleteStudentFromProfile()"
+            class="py-2.5 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold border border-rose-200 transition-colors">
+            <i class="fa-regular fa-trash-can mr-1"></i>Remove
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FEE PAYMENT MODAL ===================== -->
+  <div id="payment-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Pay Term 2 School Fees</h3>
+          <p class="text-xs text-slate-500">Demo Checkout • No real money is charged</p>
+        </div>
+        <button onclick="closePaymentModal()"
+          class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-indigo-700">Term 2 Tuition & Lab</p>
+            <p class="text-[11px] text-indigo-600/80">Aarav Sharma • GIS-1042</p>
+          </div>
+          <p class="text-xl font-extrabold text-indigo-900">₹18,500</p>
+        </div>
+        <button onclick="confirmMockPayment()"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-shield-check"></i>
+          Confirm Demo Payment (₹18,500)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PRINTABLE FEE RECEIPT MODAL ===================== -->
+  <div id="fee-receipt-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div id="printable-receipt-area" class="p-6 space-y-4">
+        <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Official Fee Receipt</p>
+            <h3 id="receipt-school-name" class="text-lg font-extrabold text-slate-900 mt-0.5">Greenwood International
+              School</h3>
+            <p id="receipt-meta" class="text-[11px] text-slate-500">Receipt #: EF-2026-1042</p>
+          </div>
+          <button onclick="closeFeeReceiptModal()"
+            class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <p class="text-slate-400 font-semibold uppercase text-[10px]">Student</p>
+            <p class="font-bold text-slate-900">Aarav Sharma</p>
+          </div>
+          <div>
+            <p class="text-slate-400 font-semibold uppercase text-[10px]">Roll ID & Grade</p>
+            <p class="font-bold text-slate-900">GIS-1042 • 10-A</p>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
+          <div class="flex justify-between p-3">
+            <span class="text-slate-600">Term 1 Tuition Fee</span>
+            <span class="font-bold text-emerald-700">₹18,500 (Paid)</span>
+          </div>
+          <div class="flex justify-between p-3">
+            <span class="text-slate-600">Term 2 Tuition & Lab</span>
+            <span id="receipt-term2-status" class="font-bold text-amber-700">₹18,500 (Pending)</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 text-sm font-extrabold text-slate-900">
+          <span>Total Paid</span>
+          <span id="receipt-total-paid">₹18,500</span>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex gap-2.5">
+        <button onclick="printFeeReceipt()"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i class="fa-solid fa-print"></i>
+          Print / Save PDF
+        </button>
+        <button onclick="closeFeeReceiptModal()"
+          class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================== TIMETABLE SLOT EDITOR MODAL ===================== -->
+  <div id="timetable-edit-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Edit Timetable Slot</h3>
+          <p id="tt-edit-subtitle" class="text-xs text-slate-500">Monday • 08:30 – 09:20</p>
+        </div>
+        <button onclick="closeTimetableEditModal()"
+          class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Choose Subject</label>
+          <select id="tt-edit-subject"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="English">English</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Sports / PT">Sports / PT</option>
+            <option value="Library">Library</option>
+            <option value="Free Period">Free Period</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="saveTimetableSlot()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+            Save Change
+          </button>
+          <button type="button" onclick="closeTimetableEditModal()"
+            class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== EXAM MARKS EDITOR MODAL ===================== -->
+  <div id="exam-edit-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div
+      class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Edit Exam Marks</h3>
+          <p id="exam-edit-subject" class="text-xs text-slate-500">Mathematics (Max: 100)</p>
+        </div>
+        <button onclick="closeExamEditModal()"
+          class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="saveExamMarks(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Marks Obtained (0–100)</label>
+          <input type="number" id="exam-edit-marks" min="0" max="100" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Teacher Remark</label>
+          <input type="text" id="exam-edit-remark" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="submit"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+            Save Marks
+          </button>
+          <button type="button" onclick="closeExamEditModal()"
+            class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application Script -->
+  <script>
+    const state = {
+      schoolName: 'Greenwood International School',
+      schoolCode: 'EDU-4821',
+      generatedCode: 'EDU-' + Math.floor(1000 + Math.random() * 9000),
+      principalName: 'Dr. Meera Nair',
+      isPro: false,
+      feePaidTerm2: false,
+      students: [
+        { id: 'GIS-1042', name: 'Aarav Sharma', grade: 'Grade 10 - A', contact: '+91 98401 22310', attendanceRate: '96.4%', status: 'Present', feeStatus: 'Fee Pending' },
+        { id: 'GIS-1043', name: 'Diya Krishnan', grade: 'Grade 10 - A', contact: '+91 98402 44120', attendanceRate: '94.8%', status: 'Present', feeStatus: 'Active' },
+        { id: 'GIS-1044', name: 'Rohan Verma', grade: 'Grade 10 - A', contact: '+91 98403 88219', attendanceRate: '91.2%', status: 'Absent', feeStatus: 'Active' },
+        { id: 'GIS-1045', name: 'Ananya Iyer', grade: 'Grade 10 - B', contact: '+91 98404 55391', attendanceRate: '98.1%', status: 'Present', feeStatus: 'Active' }
+      ],
+      notices: [
+        { id: 1, title: 'Annual Sports Day Schedule', category: 'Event', audience: 'All Parents', date: '27 Dec 2026', body: 'Annual Sports Day will be held on January 18th at the main stadium. Parents are warmly invited!' },
+        { id: 2, title: 'Term 2 Exam Timetable Released', category: 'Exam', audience: 'Grades 9–12', date: '24 Dec 2026', body: 'Term 2 board prep exams begin February 10th. Download the full schedule from the Academics tab.' }
+      ],
+      homework: [
+        { id: 1, subject: 'Mathematics', due: '2026-12-29', title: 'Quadratic Equations Exercise 5.2', desc: 'Solve questions 1 to 10 in your homework notebook.', postedBy: 'Mr. Karthik (Math)' },
+        { id: 2, subject: 'Physics', due: '2026-12-30', title: 'Optics Ray Diagrams', desc: 'Draw neat ray diagrams for concave and convex mirrors.', postedBy: 'Ms. Kavitha Rao (Physics)' }
+      ],
+      timetable: [
+        { time: '08:30 – 09:20', slots: ['Mathematics', 'Physics', 'English', 'Chemistry', 'Computer Science'] },
+        { time: '09:20 – 10:10', slots: ['Physics', 'Mathematics', 'Chemistry', 'English', 'Mathematics'] },
+        { time: '10:10 – 10:30', isBreak: true, label: 'Morning Break' },
+        { time: '10:30 – 11:20', slots: ['English', 'Computer Science', 'Mathematics', 'Physics', 'Chemistry'] },
+        { time: '11:20 – 12:10', slots: ['Chemistry', 'English', 'Physics', 'Computer Science', 'English'] }
+      ],
+      examResults: [
+        { subject: 'Mathematics', max: 100, obtained: 95, grade: 'A+', remark: 'Outstanding problem-solving skills' },
+        { subject: 'Physics', max: 100, obtained: 91, grade: 'A+', remark: 'Strong conceptual clarity' },
+        { subject: 'Chemistry', max: 100, obtained: 88, grade: 'A', remark: 'Consistent lab performance' },
+        { subject: 'English', max: 100, obtained: 90, grade: 'A+', remark: 'Excellent comprehension & writing' },
+        { subject: 'Computer Science', max: 100, obtained: 92, grade: 'A+', remark: 'Great logical thinking' }
+      ]
+    };
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const color = type === 'info' ? 'bg-slate-900' : 'bg-emerald-600';
+      el.className = `toast-enter pointer-events-auto ${color} text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2`;
+      el.innerHTML = `<i class="fa-solid ${type === 'info' ? 'fa-circle-info' : 'fa-circle-check'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function getSubjectBadge(subj) {
+      const map = {
+        Mathematics: 'bg-indigo-50 text-indigo-700',
+        Physics: 'bg-blue-50 text-blue-700',
+        Chemistry: 'bg-emerald-50 text-emerald-700',
+        English: 'bg-amber-50 text-amber-700',
+        'Computer Science': 'bg-purple-50 text-purple-700'
+      };
+      return map[subj] || 'bg-slate-100 text-slate-700';
+    }
+
+    function switchRole(role) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`view-${role}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        if (btn.dataset.role === role) {
+          btn.className = 'role-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-white text-indigo-700 shadow-sm';
+        } else {
+          btn.className = 'role-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900';
+        }
+      });
+    }
+
+    function handlePostNotice(e) {
+      e.preventDefault();
+      const title = document.getElementById('notice-title').value.trim();
+      const category = document.getElementById('notice-category').value;
+      const audience = document.getElementById('notice-audience').value;
+      const body = document.getElementById('notice-body').value.trim();
+      if (!title || !body) return;
+
+      state.notices.unshift({
+        id: Date.now(),
+        title,
+        category,
+        audience,
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        body
+      });
+      e.target.reset();
+      renderNotices();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast('Notice published & synced live!');
+    }
+
+    function renderNotices() {
+      const adminList = document.getElementById('admin-notice-list');
+      const parentList = document.getElementById('parent-notice-list');
+      const kpiNotices = document.getElementById('admin-kpi-notices');
+      if (kpiNotices) kpiNotices.textContent = state.notices.length;
+      if (!adminList || !parentList) return;
+
+      const buildNoticeHTML = (allowDelete) => state.notices.map(n => `
+          <article class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${n.category}</span>
+                <span class="text-[11px] text-slate-500">${n.audience}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400 font-medium">${n.date}</span>
+                ${allowDelete ? `
+                  <button onclick="deleteNotice(${n.id})" title="Delete notice" class="text-slate-400 hover:text-rose-600 transition-colors">
+                    <i class="fa-regular fa-trash-can text-xs"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">${n.title}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${n.body}</p>
+          </article>
+        `).join('');
+
+      adminList.innerHTML = state.notices.length
+        ? buildNoticeHTML(true)
+        : '<p class="text-xs text-slate-400 text-center py-6">No notices published yet.</p>';
+      parentList.innerHTML = state.notices.length
+        ? buildNoticeHTML(false)
+        : '<p class="text-xs text-slate-400 text-center py-6">No notices at the moment.</p>';
+    }
+
+    function deleteNotice(id) {
+      state.notices = state.notices.filter(n => n.id !== id);
+      renderNotices();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast('Notice deleted & synced.', 'info');
+    }
+    // ---------- Add Student Modal ----------
+    function openAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-student-name').value.trim();
+      const grade = document.getElementById('new-student-grade').value;
+      const feeStatus = document.getElementById('new-student-fee').value;
+      const contact = document.getElementById('new-student-contact').value.trim();
+      if (!name || !contact) return;
+
+      const nextNum = 1042 + state.students.length;
+      state.students.unshift({
+        id: `GIS-${nextNum}`,
+        name,
+        grade,
+        contact,
+        attendanceRate: '100%',
+        status: 'Present',
+        feeStatus
+      });
+
+      e.target.reset();
+      closeAddStudentModal();
+      renderStudentDirectory();
+      renderAttendanceSheet();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast(`${name} added & synced live across all devices!`);
+    }
+
+    // ---------- Homework & Diary ----------
+    function renderHomework() {
+      const teacherList = document.getElementById('teacher-homework-list');
+      const parentList = document.getElementById('parent-homework-list');
+      const hwCount = document.getElementById('parent-hw-count');
+      if (hwCount) hwCount.textContent = `${state.homework.length} tasks`;
+
+      const buildHwHTML = (allowDelete) => state.homework.map(hw => `
+          <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-indigo-200 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getSubjectBadge(hw.subject)}">${hw.subject}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-500">
+                  <i class="fa-regular fa-clock mr-1"></i>Due: ${hw.due}
+                </span>
+                ${allowDelete ? `
+                  <button onclick="deleteHomework(${hw.id})" title="Delete homework" class="text-slate-400 hover:text-rose-600 transition-colors">
+                    <i class="fa-regular fa-trash-can text-xs"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">${hw.title}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${hw.desc}</p>
+            <p class="text-[11px] text-slate-400 mt-2 font-medium">Posted by ${hw.postedBy}</p>
+          </div>
+        `).join('');
+
+      if (teacherList) {
+        teacherList.innerHTML = state.homework.length
+          ? buildHwHTML(true)
+          : '<p class="text-xs text-slate-400 py-4">No homework assigned yet.</p>';
+      }
+      if (parentList) {
+        parentList.innerHTML = state.homework.length
+          ? buildHwHTML(false)
+          : '<p class="text-xs text-slate-400 py-4">No homework assigned yet.</p>';
+      }
+    }
+
+    function deleteHomework(id) {
+      state.homework = state.homework.filter(hw => hw.id !== id);
+      renderHomework();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast('Homework removed & synced.', 'info');
+    }
+
+    // ---------- Render Student Directory ----------
+    function renderStudentDirectory() {
+      const query = (document.getElementById('student-search')?.value || '').toLowerCase().trim();
+      const tbody = document.getElementById('student-directory-body');
+      if (!tbody) return;
+
+      const filtered = state.students.filter(s =>
+        s.name.toLowerCase().includes(query) ||
+        s.id.toLowerCase().includes(query) ||
+        s.grade.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-sm text-slate-400">No students match "${query}"</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const badgeClass = s.feeStatus === 'Active'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+          : 'bg-amber-50 text-amber-700 border-amber-100';
+        const initials = s.name.split(' ').map(p => p[0]).join('');
+        return `
+            <tr onclick="openStudentProfile('${s.id}')" class="hover:bg-indigo-50/40 cursor-pointer transition-colors">
+              <td class="px-6 py-3.5 whitespace-nowrap">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">${initials}</div>
+                  <span class="font-semibold text-slate-900">${s.name}</span>
+                </div>
+              </td>
+              <td class="px-6 py-3.5 text-slate-600 font-medium text-xs">${s.id}</td>
+              <td class="px-6 py-3.5 text-slate-600">${s.grade}</td>
+              <td class="px-6 py-3.5 text-slate-500 text-xs">${s.contact}</td>
+              <td class="px-6 py-3.5 font-semibold text-slate-800">${s.attendanceRate}</td>
+              <td class="px-6 py-3.5 text-right whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
+                  ${s.feeStatus}
+                </span>
+              </td>
+            </tr>
+          `;
+      }).join('');
+    }
+
+    // ---------- Student Profile Modal ----------
+    let activeProfileStudentId = null;
+
+    function openStudentProfile(studentId) {
+      const s = state.students.find(st => st.id === studentId);
+      if (!s) return;
+      activeProfileStudentId = studentId;
+
+      document.getElementById('sp-initials').textContent = s.name.split(' ').map(p => p[0]).join('').slice(0, 2);
+      document.getElementById('sp-name').textContent = s.name;
+      document.getElementById('sp-subtitle').textContent = `${s.id} • ${s.grade}`;
+      document.getElementById('sp-attendance').textContent = s.attendanceRate;
+      document.getElementById('sp-status').textContent = s.status;
+      document.getElementById('sp-status').className = 'text-base font-bold mt-0.5 ' + (
+        s.status === 'Present' ? 'text-emerald-600' : s.status === 'Absent' ? 'text-rose-600' : 'text-amber-600'
+      );
+      document.getElementById('sp-contact').textContent = s.contact;
+
+      const feeBadge = document.getElementById('sp-fee-badge');
+      feeBadge.textContent = s.feeStatus;
+      feeBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border ' + (
+        s.feeStatus === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'
+      );
+
+      const modal = document.getElementById('student-profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentProfileModal() {
+      const modal = document.getElementById('student-profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeProfileStudentId = null;
+    }
+
+    function toggleStudentFeeFromProfile() {
+      const s = state.students.find(st => st.id === activeProfileStudentId);
+      if (!s) return;
+      s.feeStatus = s.feeStatus === 'Active' ? 'Fee Pending' : 'Active';
+      openStudentProfile(s.id);
+      renderStudentDirectory();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast(`Updated fee status for ${s.name} to ${s.feeStatus}.`);
+    }
+
+    function deleteStudentFromProfile() {
+      const s = state.students.find(st => st.id === activeProfileStudentId);
+      if (!s) return;
+      state.students = state.students.filter(st => st.id !== activeProfileStudentId);
+      closeStudentProfileModal();
+      renderStudentDirectory();
+      renderAttendanceSheet();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast(`${s.name} removed from directory.`, 'info');
+    }
+
+    // ---------- Teacher Attendance ----------
+    function renderAttendanceSheet() {
+      const container = document.getElementById('attendance-list');
+      if (!container) return;
+      let present = 0, absent = 0, late = 0;
+
+      container.innerHTML = state.students.map((s, idx) => {
+        if (s.status === 'Present') present++;
+        if (s.status === 'Absent') absent++;
+        if (s.status === 'Late') late++;
+
+        const btnClass = (val) => {
+          if (s.status !== val) return 'bg-slate-100 text-slate-500 hover:bg-slate-200';
+          if (val === 'Present') return 'bg-emerald-600 text-white shadow-sm';
+          if (val === 'Absent') return 'bg-rose-600 text-white shadow-sm';
+          return 'bg-amber-500 text-white shadow-sm';
+        };
+
+        return `
+            <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 hover:bg-slate-50/70 transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-slate-400 w-16">${s.id}</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">
+                    ${s.name}
+                    ${idx === 0 ? '<span class="ml-1.5 text-[10px] font-semibold bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded">Demo Child</span>' : ''}
+                  </p>
+                  <p class="text-[11px] text-slate-500">YTD: ${s.attendanceRate}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${['Present', 'Absent', 'Late'].map(val => `
+                  <button
+                    onclick="setAttendance(${idx}, '${val}')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${btnClass(val)}"
+                  >
+                    ${val}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+      }).join('');
+
+      document.getElementById('count-present').textContent = present;
+      document.getElementById('count-absent').textContent = absent;
+      document.getElementById('count-late').textContent = late;
+
+      // Sync Aarav Sharma's status to Parent Portal
+      const aarav = state.students[0];
+      const statusEl = document.getElementById('parent-today-status');
+      const dotEl = document.getElementById('parent-today-dot');
+      if (statusEl && dotEl) {
+        statusEl.textContent = aarav.status;
+        dotEl.className = 'w-3 h-3 rounded-full ' + (
+          aarav.status === 'Present' ? 'bg-emerald-400' :
+            aarav.status === 'Absent' ? 'bg-rose-400' : 'bg-amber-400'
+        );
+      }
+    }
+
+    function setAttendance(index, status) {
+      state.students[index].status = status;
+      renderAttendanceSheet();
+    }
+
+    function markAllPresent() {
+      state.students.forEach(s => s.status = 'Present');
+      renderAttendanceSheet();
+      showToast('All students marked Present', 'info');
+    }
+
+    function submitAttendance() {
+      const cls = document.getElementById('class-selector').value;
+      const present = state.students.filter(s => s.status === 'Present').length;
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast(`Attendance saved for ${cls} (${present}/${state.students.length} Present).`);
+    }
+
+    // ---------- Homework & Diary ----------
+    function renderHomework() {
+      const teacherList = document.getElementById('teacher-homework-list');
+      const parentList = document.getElementById('parent-homework-list');
+      const hwCount = document.getElementById('parent-hw-count');
+      if (hwCount) hwCount.textContent = `${state.homework.length} tasks`;
+
+      const html = state.homework.map(hw => `
+          <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-indigo-200 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getSubjectBadge(hw.subject)}">${hw.subject}</span>
+              <span class="text-[11px] font-medium text-slate-500">
+                <i class="fa-regular fa-clock mr-1"></i>Due: ${hw.due}
+              </span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">${hw.title}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${hw.desc}</p>
+            <p class="text-[11px] text-slate-400 mt-2 font-medium">Posted by ${hw.postedBy}</p>
+          </div>
+        `).join('');
+
+      if (teacherList) teacherList.innerHTML = html;
+      if (parentList) parentList.innerHTML = html;
+    }
+
+    function handlePostHomework(e) {
+      e.preventDefault();
+      const subject = document.getElementById('hw-subject').value;
+      const due = document.getElementById('hw-due').value;
+      const title = document.getElementById('hw-title').value.trim();
+      const desc = document.getElementById('hw-desc').value.trim();
+
+      if (!title || !desc) return;
+
+      state.homework.unshift({
+        id: Date.now(),
+        subject,
+        due,
+        title,
+        desc,
+        postedBy: 'Class Teacher (Grade 10 - A)'
+      });
+
+      e.target.reset();
+      // Set default date back to tomorrow
+      const tmr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('hw-due').value = tmr;
+
+      renderHomework();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast('Homework assigned! Synced live to Cloud & Parent Portal.');
+    }
+
+    // ---------- Mock Fee Payment Modal ----------
+    function openPaymentModal() {
+      if (state.feePaidTerm2) return;
+      const modal = document.getElementById('payment-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePaymentModal() {
+      const modal = document.getElementById('payment-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmMockPayment() {
+      state.feePaidTerm2 = true;
+      state.students[0].feeStatus = 'Active';
+      closePaymentModal();
+
+      // Update Parent UI
+      const box = document.getElementById('term2-fee-box');
+      box.className = 'flex items-center justify-between p-3 rounded-xl bg-emerald-50/70 border border-emerald-200';
+      document.getElementById('term2-due-label').textContent = 'Paid just now (Demo)';
+      document.getElementById('term2-due-label').className = 'text-[11px] text-emerald-700 font-medium';
+      const badge = document.getElementById('term2-status-badge');
+      badge.textContent = 'Paid';
+      badge.className = 'text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full';
+
+      const btn = document.getElementById('pay-now-btn');
+      btn.disabled = true;
+      btn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-default';
+      btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> All Fees Paid';
+
+      // Update Admin KPI slightly for demo delight
+      document.getElementById('admin-kpi-fee-pct').textContent = '83%';
+      document.getElementById('admin-fee-bar').style.width = '83%';
+
+      renderStudentDirectory();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast('Payment of ₹18,500 confirmed! Receipt sent to email.');
+    }
+
+    // ---------- Printable Fee Receipt Modal ----------
+    function openFeeReceiptModal() {
+      const schoolEl = document.getElementById('receipt-school-name');
+      const term2El = document.getElementById('receipt-term2-status');
+      const totalEl = document.getElementById('receipt-total-paid');
+      if (schoolEl) schoolEl.textContent = state.schoolName;
+      if (term2El) {
+        term2El.textContent = state.feePaidTerm2 ? '₹18,500 (Paid)' : '₹18,500 (Pending)';
+        term2El.className = state.feePaidTerm2 ? 'font-bold text-emerald-700' : 'font-bold text-amber-700';
+      }
+      if (totalEl) totalEl.textContent = state.feePaidTerm2 ? '₹37,000' : '₹18,500';
+      const modal = document.getElementById('fee-receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFeeReceiptModal() {
+      const modal = document.getElementById('fee-receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function printFeeReceipt() {
+      const receiptEl = document.getElementById('printable-receipt-area');
+      if (!receiptEl) return;
+      const printWin = window.open('', '_blank', 'width=520,height=680');
+      if (!printWin) {
+        showToast('Please allow pop-ups to print or save the PDF receipt.', 'info');
+        return;
+      }
+      printWin.document.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Fee Receipt — ${state.schoolName}</title>
+            <script src="https://cdn.tailwindcss.com"><\/script>
+          </head>
+          <body class="bg-white p-8 font-sans text-slate-900">
+            <div class="max-w-md mx-auto border border-slate-200 rounded-2xl p-6 shadow-sm">
+              ${receiptEl.innerHTML}
+            </div>
+            <script>
+              setTimeout(() => { window.print(); window.close(); }, 400);
+            <\/script>
+          </body>
+          </html>
+        `);
+      printWin.document.close();
+    }
+
+    // ---------- Onboarding & School Code Auth ----------
+    function switchOnboardingTab(tab) {
+      const regForm = document.getElementById('register-school-form');
+      const joinForm = document.getElementById('join-school-form');
+      const regBtn = document.getElementById('tab-register-btn');
+      const joinBtn = document.getElementById('tab-join-btn');
+
+      if (tab === 'register') {
+        regForm.classList.remove('hidden');
+        joinForm.classList.add('hidden');
+        regBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        joinBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        regForm.classList.add('hidden');
+        joinForm.classList.remove('hidden');
+        joinBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+        regBtn.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    function regenerateSchoolCode() {
+      state.generatedCode = 'EDU-' + Math.floor(1000 + Math.random() * 9000);
+      const previewEl = document.getElementById('generated-code-preview');
+      if (previewEl) previewEl.textContent = state.generatedCode;
+    }
+
+    function enterAppShell(targetRole = 'admin') {
+      document.getElementById('onboarding-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      const schoolNameEl = document.getElementById('header-school-name');
+      const schoolCodeEl = document.getElementById('header-school-code');
+      const principalEl = document.getElementById('admin-principal-name');
+      const subtitleEl = document.getElementById('admin-school-subtitle');
+      if (schoolNameEl) schoolNameEl.textContent = state.schoolName;
+      if (schoolCodeEl) schoolCodeEl.textContent = state.schoolCode;
+      if (principalEl) principalEl.textContent = state.principalName;
+      if (subtitleEl) subtitleEl.textContent = state.schoolName;
+      updatePlanUI();
+      if (window.subscribeToSchool) window.subscribeToSchool(state.schoolCode);
+      switchRole(targetRole);
+    }
+
+    function handleRegisterSchool(e) {
+      e.preventDefault();
+      state.schoolName = document.getElementById('reg-school-name').value.trim();
+      state.principalName = document.getElementById('reg-principal-name').value.trim();
+      state.schoolCode = state.generatedCode;
+      state.isPro = false;
+      enterAppShell('admin');
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast(`Welcome! Share code ${state.schoolCode} with teachers & parents.`);
+    }
+
+    function handleJoinSchool(e) {
+      e.preventDefault();
+      const code = document.getElementById('join-school-code').value.trim().toUpperCase();
+      const role = document.querySelector('input[name="join-role"]:checked')?.value || 'parent';
+      state.schoolCode = code || 'EDU-4821';
+      state.schoolName = code === 'EDU-4821' ? 'Greenwood International School' : `EduFlow School (${state.schoolCode})`;
+      enterAppShell(role);
+      showToast(`Joined ${state.schoolCode} as ${role.charAt(0).toUpperCase() + role.slice(1)}!`);
+    }
+
+    function enterLiveDemo() {
+      state.schoolName = 'Greenwood International School';
+      state.schoolCode = 'EDU-4821';
+      state.principalName = 'Dr. Meera Nair';
+      state.isPro = false;
+      enterAppShell('admin');
+      showToast('Loaded Live Demo — Greenwood High!', 'info');
+    }
+
+    function logoutSchool() {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('onboarding-screen').classList.remove('hidden');
+    }
+
+    function copySchoolCode() {
+      const code = state.schoolCode;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => { });
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+      }
+      showToast(`School Code ${code} copied! Share it with staff & parents.`, 'info');
+    }
+
+    // ---------- Upgrade Modal & Plan Simulation ----------
+    function openUpgradeModal() {
+      const msg = encodeURIComponent(`Hi! I would like to upgrade *${state.schoolName}* (Code: ${state.schoolCode}) to EduFlow Pro.`);
+      document.getElementById('whatsapp-upgrade-link').href = `https://wa.me/919876543210?text=${msg}`;
+      const modal = document.getElementById('upgrade-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeUpgradeModal() {
+      const modal = document.getElementById('upgrade-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleCallbackRequest(e) {
+      e.preventDefault();
+      const name = document.getElementById('cb-name').value.trim();
+      e.target.reset();
+      closeUpgradeModal();
+      showToast(`Thanks ${name}! Our team will call you shortly to upgrade.`);
+    }
+
+    function handleProFeatureClick(featureName) {
+      if (state.isPro) {
+        showToast(`${featureName} is active on your Pro Plan!`);
+      } else {
+        openUpgradeModal();
+      }
+    }
+
+    function toggleProPlanSimulation() {
+      state.isPro = !state.isPro;
+      updatePlanUI();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      closeUpgradeModal();
+      showToast(state.isPro ? 'Pro Plan Activated! All modules unlocked.' : 'Switched back to Free Plan.', state.isPro ? 'success' : 'info');
+    }
+
+    function updatePlanUI() {
+      const badge = document.getElementById('header-plan-badge');
+      const limitBanner = document.getElementById('free-limit-banner');
+      const modulesBadge = document.getElementById('pro-modules-badge');
+      const lockIcons = document.querySelectorAll('.pro-lock-icon');
+      const simBtn = document.getElementById('simulate-pro-btn');
+      const upgradeBtn = document.getElementById('header-upgrade-btn');
+
+      if (state.isPro) {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200 transition-colors';
+        badge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i><span>Pro Plan</span>';
+        if (upgradeBtn) upgradeBtn.innerHTML = '<i class="fa-solid fa-check text-[11px]"></i> Pro Active';
+        if (limitBanner) limitBanner.classList.add('hidden');
+        if (modulesBadge) {
+          modulesBadge.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full w-fit';
+          modulesBadge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>All Modules Unlocked';
+        }
+        lockIcons.forEach(el => {
+          el.className = 'pro-lock-icon absolute top-3 right-3 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]';
+          el.innerHTML = '<i class="fa-solid fa-check"></i>';
+        });
+        if (simBtn) simBtn.textContent = 'Switch Back to Free Plan';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-amber-50 hover:bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200 transition-colors';
+        badge.innerHTML = '<i class="fa-solid fa-crown text-[9px]"></i><span>Free Plan</span>';
+        if (upgradeBtn) upgradeBtn.innerHTML = '<i class="fa-solid fa-sparkles text-[11px]"></i> Upgrade';
+        if (limitBanner) limitBanner.classList.remove('hidden');
+        if (modulesBadge) {
+          modulesBadge.className = 'text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full w-fit';
+          modulesBadge.innerHTML = '<i class="fa-solid fa-lock mr-1"></i>Upgrade to Unlock';
+        }
+        lockIcons.forEach(el => {
+          el.className = 'pro-lock-icon absolute top-3 right-3 w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px]';
+          el.innerHTML = '<i class="fa-solid fa-lock"></i>';
+        });
+        if (simBtn) simBtn.textContent = 'Simulate Pro Activation';
+      }
+      const pdfBadge = document.getElementById('report-pdf-badge');
+      if (pdfBadge) {
+        pdfBadge.classList.toggle('hidden', state.isPro);
+      }
+    }
+
+    // ---------- Timetable & Report Card Rendering ----------
+    let activeTimetableCell = null;
+    const timetableDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+    function openTimetableEditModal(rowIdx, colIdx) {
+      const row = state.timetable[rowIdx];
+      if (!row || row.isBreak) return;
+      activeTimetableCell = { rowIdx, colIdx };
+      document.getElementById('tt-edit-subtitle').textContent = `${timetableDays[colIdx]} • ${row.time}`;
+      document.getElementById('tt-edit-subject').value = row.slots[colIdx];
+      const modal = document.getElementById('timetable-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTimetableEditModal() {
+      const modal = document.getElementById('timetable-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeTimetableCell = null;
+    }
+
+    function saveTimetableSlot() {
+      if (!activeTimetableCell) return;
+      const { rowIdx, colIdx } = activeTimetableCell;
+      const newSubject = document.getElementById('tt-edit-subject').value;
+      state.timetable[rowIdx].slots[colIdx] = newSubject;
+      closeTimetableEditModal();
+      renderAcademics();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast(`Updated ${timetableDays[colIdx]} (${state.timetable[rowIdx].time}) to ${newSubject}!`);
+    }
+
+    function renderAcademics() {
+      const ttBody = document.getElementById('timetable-body');
+      if (ttBody) {
+        ttBody.innerHTML = state.timetable.map((row, rowIdx) => {
+          if (row.isBreak) {
+            return `
+                <tr class="bg-amber-50/60">
+                  <td class="px-5 py-2.5 font-mono text-[11px] font-semibold text-amber-800 whitespace-nowrap">${row.time}</td>
+                  <td colspan="5" class="px-4 py-2.5 text-center font-semibold text-amber-700 tracking-wide uppercase text-[11px]">
+                    <i class="fa-solid fa-mug-hot mr-1.5"></i>${row.label}
+                  </td>
+                </tr>
+              `;
+          }
+          return `
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <td class="px-5 py-3 font-mono text-[11px] font-semibold text-slate-600 whitespace-nowrap">${row.time}</td>
+                ${row.slots.map((subj, colIdx) => `
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <button
+                      type="button"
+                      onclick="openTimetableEditModal(${rowIdx}, ${colIdx})"
+                      title="Click to edit ${timetableDays[colIdx]} slot"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:ring-2 hover:ring-indigo-400/50 transition-all ${getSubjectBadge(subj)}"
+                    >
+                      <span>${subj}</span>
+                      <i class="fa-solid fa-pen text-[9px] opacity-40"></i>
+                    </button>
+                  </td>
+                `).join('')}
+              </tr>
+            `;
+        }).join('');
+      }
+
+      const rcBody = document.getElementById('report-card-body');
+      if (rcBody) {
+        let totalMax = 0, totalObt = 0;
+        rcBody.innerHTML = state.examResults.map((r, idx) => {
+          totalMax += r.max;
+          totalObt += r.obtained;
+          const gradeStyle = r.grade === 'A+'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : r.grade === 'A'
+              ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+              : 'bg-amber-50 text-amber-700 border-amber-200';
+          return `
+              <tr onclick="openExamEditModal(${idx})" title="Click to edit ${r.subject} marks" class="hover:bg-indigo-50/40 cursor-pointer transition-colors">
+                <td class="px-6 py-3.5 font-semibold text-slate-900">
+                  ${r.subject}
+                  <i class="fa-solid fa-pen text-[9px] text-slate-400 ml-1.5"></i>
+                </td>
+                <td class="px-6 py-3.5 text-center text-slate-500">${r.max}</td>
+                <td class="px-6 py-3.5 text-center font-bold text-slate-900">${r.obtained}</td>
+                <td class="px-6 py-3.5 text-center">
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold border ${gradeStyle}">${r.grade}</span>
+                </td>
+                <td class="px-6 py-3.5 text-xs text-slate-600">${r.remark}</td>
+              </tr>
+            `;
+        }).join('');
+
+        const pct = ((totalObt / totalMax) * 100).toFixed(1);
+        const overallEl = document.getElementById('report-overall-pct');
+        if (overallEl) overallEl.textContent = `${pct}% (${totalObt}/${totalMax})`;
+      }
+    }
+
+    // ---------- Exam Marks Editor ----------
+    let activeExamIndex = null;
+
+    function computeGrade(score, max = 100) {
+      const pct = (score / max) * 100;
+      if (pct >= 90) return 'A+';
+      if (pct >= 80) return 'A';
+      if (pct >= 70) return 'B+';
+      if (pct >= 60) return 'B';
+      if (pct >= 50) return 'C';
+      return 'D';
+    }
+
+    function openExamEditModal(idx) {
+      const r = state.examResults[idx];
+      if (!r) return;
+      activeExamIndex = idx;
+      document.getElementById('exam-edit-subject').textContent = `${r.subject} (Max: ${r.max})`;
+      document.getElementById('exam-edit-marks').value = r.obtained;
+      document.getElementById('exam-edit-remark').value = r.remark;
+      const modal = document.getElementById('exam-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExamEditModal() {
+      const modal = document.getElementById('exam-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeExamIndex = null;
+    }
+
+    function saveExamMarks(e) {
+      e.preventDefault();
+      if (activeExamIndex === null) return;
+      const r = state.examResults[activeExamIndex];
+      const newMarks = Math.max(0, Math.min(r.max, Number(document.getElementById('exam-edit-marks').value)));
+      const newRemark = document.getElementById('exam-edit-remark').value.trim();
+
+      r.obtained = newMarks;
+      r.grade = computeGrade(newMarks, r.max);
+      r.remark = newRemark || r.remark;
+
+      closeExamEditModal();
+      renderAcademics();
+      if (window.syncSchoolToCloud) window.syncSchoolToCloud();
+      showToast(`Updated ${r.subject} to ${r.obtained}/${r.max} (${r.grade})!`);
+    }
+
+    function handleDownloadReportCard() {
+      if (state.isPro) {
+        showToast('Generating PDF Report Card for Aarav Sharma...', 'success');
+      } else {
+        openUpgradeModal();
+      }
+    }
+    function handleDownloadReportCard() {
+  window.print();
+}
+
+    // ---------- Initial Render ----------
+    function renderAll() {
+      renderNotices();
+      renderStudentDirectory();
+      renderAttendanceSheet();
+      renderHomework();
+      renderAcademics();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Populate initial random School Code on onboarding screen if present
+      const previewEl = document.getElementById('generated-code-preview');
+      if (previewEl) previewEl.textContent = state.generatedCode;
+      // Set default due date in homework form
+      const dueInput = document.getElementById('hw-due');
+      if (dueInput) {
+        dueInput.value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      }
+      // Render underlying data so demo is instant
+      renderAll();
+    });
+
+    // ---------- PWA Install Prompt ----------
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        const swCode = `self.addEventListener('fetch', () => {});`;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => { });
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('pwa-install-btn');
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    function installEduFlowApp() {
+      if (!deferredInstallPrompt) {
+        showToast('On Android/Chrome: tap ⋮ → "Add to Home Screen". On iPhone/Safari: tap Share → "Add to Home Screen".', 'info');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then((choice) => {
+        if (choice.outcome === 'accepted') {
+          showToast('EduFlow installed on your device!');
+          const installBtn = document.getElementById('pwa-install-btn');
+          if (installBtn) installBtn.classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      });
+    }
+
+    // attedance csv export
+    function exportAttendanceCSV() {
+      // Finds the attendance table inside the Attendance tab/section (falls back to first visible table)
+      const container = document.getElementById('attendance') || document.querySelector('[data-tab="attendance"]') || document;
+      const table = container.querySelector('table');
+
+      if (!table) {
+        alert('No attendance table found on this view.');
+        return;
+      }
+
+      const rows = Array.from(table.querySelectorAll('tr'));
+      const csvLines = rows.map(row => {
+        const cells = Array.from(row.querySelectorAll('th, td'));
+        return cells.map(cell => {
+          // Grab selected value if there's a dropdown, otherwise clean visible text
+          const input = cell.querySelector('select, input');
+          const raw = input ? input.value : cell.innerText;
+          const cleaned = raw.replace(/\s+/g, ' ').trim().replace(/"/g, '""');
+          return `"${cleaned}"`;
+        }).join(',');
+      });
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const today = new Date().toISOString().split('T')[0];
+
+      link.href = url;
+      link.download = `eduflow-attendance-${today}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    const DEFAULT_ANNOUNCEMENTS = [
+  {
+    id: 1,
+    title: 'Parent-Teacher Meeting (PTM) – Term II',
+    audience: 'Parents',
+    message: 'PTM for Grades 6–10 will be held this Saturday from 9:00 AM to 1:00 PM in the main auditorium.',
+    date: 'Dec 28, 2026'
+  },
+  {
+    id: 2,
+    title: 'Submit Final Exam Marks',
+    audience: 'Teachers',
+    message: 'Please update all internal assessment and practical marks in the Exam Marks Editor before Friday 5:00 PM.',
+    date: 'Dec 27, 2026'
+  }
+];
+
+function getAnnouncements() {
+  try {
+    const saved = localStorage.getItem('eduflow_announcements');
+    return saved ? JSON.parse(saved) : DEFAULT_ANNOUNCEMENTS;
+  } catch {
+    return DEFAULT_ANNOUNCEMENTS;
+  }
+}
+
+function saveAnnouncements(list) {
+  localStorage.setItem('eduflow_announcements', JSON.stringify(list));
+}
+
+function getAudienceBadge(audience) {
+  if (audience === 'Parents') return 'bg-emerald-50 text-emerald-700';
+  if (audience === 'Teachers') return 'bg-amber-50 text-amber-700';
+  return 'bg-indigo-50 text-indigo-700';
+}
+
+function renderFilteredNotices(containerId, allowedAudiences, emptyMessage) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const items = getAnnouncements().filter(item => allowedAudiences.includes(item.audience));
+  if (items.length === 0) {
+    container.innerHTML = `<p class="p-6 text-center text-xs text-slate-400">${emptyMessage}</p>`;
+    return;
+  }
+
+  container.innerHTML = items.map(item => `
+    <div class="p-5 sm:px-6 space-y-1 hover:bg-slate-50/50 transition-colors">
+      <div class="flex flex-wrap items-center gap-2">
+        <h3 class="text-sm font-semibold text-slate-900">${item.title}</h3>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getAudienceBadge(item.audience)}">
+          ${item.audience}
+        </span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600">${item.message}</p>
+      <p class="text-[11px] text-slate-400">${item.date}</p>
+    </div>
+  `).join('');
+}
+
+function renderAnnouncements() {
+  // 1. Admin View (shows all + delete buttons)
+  const adminContainer = document.getElementById('announcements-list');
+  if (adminContainer) {
+    const items = getAnnouncements();
+    if (items.length === 0) {
+      adminContainer.innerHTML = `<p class="p-6 text-center text-xs text-slate-400">No announcements posted yet.</p>`;
+    } else {
+      adminContainer.innerHTML = items.map(item => `
+        <div class="p-5 sm:px-6 flex items-start justify-between gap-4 hover:bg-slate-50/50 transition-colors">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-semibold text-slate-900">${item.title}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getAudienceBadge(item.audience)}">
+                ${item.audience}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">${item.message}</p>
+            <p class="text-[11px] text-slate-400">${item.date}</p>
+          </div>
+          <button onclick="deleteAnnouncement(${item.id})" title="Delete notice"
+            class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors">
+            <i class="fa-solid fa-trash text-xs"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+  }
+
+  // 2. Teacher View (Everyone + Teachers)
+  renderFilteredNotices('teacher-announcements-list', ['Everyone', 'Teachers'], 'No staff announcements yet.');
+
+  // 3. Parent View (Everyone + Parents)
+  renderFilteredNotices('parent-announcements-list', ['Everyone', 'Parents'], 'No parent announcements yet.');
+}
+
+function addAnnouncement(event) {
+  event.preventDefault();
+  const titleEl = document.getElementById('notice-title');
+  const audienceEl = document.getElementById('notice-audience');
+  const messageEl = document.getElementById('notice-message');
+
+  const newNotice = {
+    id: Date.now(),
+    title: titleEl.value.trim(),
+    audience: audienceEl.value,
+    message: messageEl.value.trim(),
+    date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  };
+
+  const list = getAnnouncements();
+  list.unshift(newNotice);
+  saveAnnouncements(list);
+  renderAnnouncements();
+
+  event.target.reset();
+}
+
+function deleteAnnouncement(id) {
+  const list = getAnnouncements().filter(item => item.id !== id);
+  saveAnnouncements(list);
+  renderAnnouncements();
+}
+
+document.addEventListener('DOMContentLoaded', renderAnnouncements);
+  </script>
+</body>
+
+</html>
